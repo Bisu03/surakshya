@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isObjectIdOrHexString } from "mongoose";
 import { connectDB } from "@/lib/mongoConnection"; // MongoDB connection utility
 
 import Billing from "@/models//Billing.models"; // Mongoose  model
@@ -20,13 +21,29 @@ export async function GET(req, context) {
   if (authorization.response) return authorization.response;
   try {
     const { slug } = await context.params;
-    const data = await Billing.findOne({
-      reg_id: slug,
-    })
+    const billId = new URL(req.url).searchParams.get("billId");
+    const query = { reg_id: slug };
+    if (billId !== null) {
+      if (!isObjectIdOrHexString(billId)) {
+        return NextResponse.json(
+          { success: false, message: "Invalid billing record ID" },
+          { status: 400 }
+        );
+      }
+      query._id = billId;
+    }
+
+    const data = await Billing.findOne(query)
       .populate("patient")
       .populate("ipd");
 
     if (!data) {
+      if (billId !== null) {
+        return NextResponse.json(
+          { success: false, message: "Billing record not found" },
+          { status: 404 }
+        );
+      }
       const pdata = await IpdModels.findOne({
         reg_id: slug
       })

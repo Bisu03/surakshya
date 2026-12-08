@@ -26,6 +26,7 @@ const IpdBillRecord = () => {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const canDelete = hasPermission(session?.user, "ipd_billing", "delete");
+  const canPrint = hasPermission(session?.user, "ipd_billing", "print");
   const [search, setSearch] = useState("");
   const contentRef = useRef(null);
 
@@ -297,16 +298,13 @@ const IpdBillRecord = () => {
                           )}
                         </td>
                         <td className="px-4 py-3 space-x-2 flex print:hidden">
-                          {bill?.isDone ? (
+                          {canPrint && (
                             <Link
-                              href={`/ipd/billprint/${bill.reg_id}`}
-                              className="btn btn-primary"
-                            >
-                              <FaPrint />
-                            </Link>
-                          ) : (
-                            <Link
-                              href={`/ipd/estimateprint/${bill.reg_id}`}
+                              href={{
+                                pathname: `/ipd/${bill.isDone ? "billprint" : "estimateprint"}/${bill.reg_id}`,
+                                query: { billId: bill._id },
+                              }}
+                              aria-label={bill.isDone ? "Print final bill" : "Print estimate"}
                               className="btn btn-primary"
                             >
                               <FaPrint />

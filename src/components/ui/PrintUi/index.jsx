@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import { useReactToPrint } from "react-to-print";
 
-const PrintUi = ({ children, path }) => {
+const PrintUi = ({ children, path, showPrint = true }) => {
   const contentRef = useRef(null);
   const reactToPrintFn = useReactToPrint({ contentRef });
   return (
@@ -15,12 +15,14 @@ const PrintUi = ({ children, path }) => {
       </div>
 
       <div className="mt-6 flex justify-center gap-4 print:hidden">
-        <button
-          onClick={() => reactToPrintFn()}
-          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          Print A4
-        </button>
+        {showPrint && (
+          <button
+            onClick={() => reactToPrintFn()}
+            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Print A4
+          </button>
+        )}
         {path && <Link
           href={path}
           className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors"

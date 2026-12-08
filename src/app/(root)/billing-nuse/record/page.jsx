@@ -4,6 +4,7 @@ import Loading from "@/components/Loading";
 import Tab from "@/components/Tab";
 import Spinner from "@/components/ui/Spinner";
 import { getDate } from "@/lib/currentDate";
+import { hasPermission } from "@/lib/permissions";
 import { deleteData, fetchData } from "@/services/apiService";
 import { withAuth } from "@/services/withAuth";
 import { ErrorHandeling } from "@/utils/errorHandling";
@@ -16,8 +17,10 @@ import { FaPrint } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
 const MiddleSection = lazy(() => import("@/components/Middlesection"));
 
-const BillingRecord = () => {
+const BillingRecord = ({ session }) => {
     const queryClient = useQueryClient();
+    const canPrint = hasPermission(session?.user, "ipd_billing", "view") &&
+        hasPermission(session?.user, "ipd_billing", "print");
     const [search, setSearch] = useState("");
     const [billNo, setBillNo] = useState("");
     const [startDate, setStartDate] = useState(getDate());
@@ -122,12 +125,18 @@ const BillingRecord = () => {
                                                     ).toFixed(2)}
                                                 </td>
                                                 <td className="px-4 py-3 space-x-2 flex">
-                                                    <Link
-                                                        href={`/billing/print/${bill.reg_id}`}
-                                                        className="btn btn-primary"
-                                                    >
-                                                        <FaPrint />
-                                                    </Link>
+                                                    {canPrint && (
+                                                        <Link
+                                                            href={{
+                                                                pathname: `/ipd/${bill.isDone ? "billprint" : "estimateprint"}/${bill.reg_id}`,
+                                                                query: { billId: bill._id },
+                                                            }}
+                                                            aria-label={bill.isDone ? "Print final bill" : "Print estimate"}
+                                                            className="btn btn-primary"
+                                                        >
+                                                            <FaPrint />
+                                                        </Link>
+                                                    )}
                                                     <button
                                                         onClick={() => handleDelete(bill._id)}
                                                         className="btn btn-error"

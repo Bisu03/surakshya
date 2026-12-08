@@ -31,6 +31,7 @@ const TEXT = {
     patientName: "রোগীর নাম - শ্রী / শ্রীমতী",
     age: "বয়স",
     fatherHusband: "পিতা / স্বামী",
+    patientPhone: "রোগীর ফোন নং",
     village: "গ্রাম",
     po: "পোঃ",
     ps: "থানা",
@@ -70,6 +71,7 @@ const TEXT = {
     patientName: "Patient's Name - Sri / Smt.",
     age: "Age",
     fatherHusband: "Father / Husband",
+    patientPhone: "Patient Phone No.",
     village: "Village",
     po: "P.O.",
     ps: "P.S.",
@@ -154,7 +156,10 @@ function AdmissionSheet({ lang, admission, isSecond }) {
           <Line label={t.patientName} value={patient.fullname} />
           <Line label={t.age} value={patient.age} />
         </div>
-        <Line label={t.fatherHusband} value={patient.father_husband_name} />
+        <div className="af-row af-row-contact">
+          <Line label={t.fatherHusband} value={patient.father_husband_name} />
+          <Line label={t.patientPhone} value={patient.phone_number} />
+        </div>
         <div className="af-row af-row-half">
           <Line label={t.village} value={patient.village} />
           <Line label={t.po} value={patient.post_office} />
@@ -375,6 +380,10 @@ function IpdAdmissionPrint() {
           grid-template-columns: 1fr 36mm;
         }
 
+        .af-row-contact {
+          grid-template-columns: minmax(0, 1fr) 62mm;
+        }
+
         .af-row-half,
         .af-row-discharge {
           grid-template-columns: 1fr 1fr;
@@ -516,8 +525,30 @@ function IpdAdmissionPrint() {
           .af-sheet {
             /* auto keeps the sheet centred when the print dialog scales it */
             margin: 0 auto !important;
+            line-height: 1.24;
             break-inside: avoid;
             page-break-inside: avoid;
+          }
+
+          .af-fields {
+            gap: 1.4mm;
+          }
+
+          .af-fields .af-dots {
+            min-height: 4.2mm;
+          }
+
+          .af-rules li {
+            margin-bottom: 0.7mm;
+          }
+
+          .af-signatures {
+            margin-top: 4mm;
+          }
+
+          .af-witnesses,
+          .af-guardian {
+            gap: 1.6mm;
           }
 
           .af-sheet.is-second {

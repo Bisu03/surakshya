@@ -5,30 +5,49 @@ import PrintUi from "@/components/ui/PrintUi";
 import HospitalHeader from "@/components/ui/HospitalHeader";
 import { HOSPITAL } from "@/lib/hospitalBrand";
 import { withAuth } from "@/services/withAuth";
-import { useSession } from "next-auth/react";
-import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useParams, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { fetchData } from "@/services/apiService";
 import { formatDate } from "@/lib/formateDate";
 import { formatTime } from "@/lib/timeGenerate";
 import { amountToWords } from "@/lib/numberToWord";
 import { normalizeMedicineCart } from "@/lib/money";
-import { ErrorHandeling } from "@/utils/errorHandling";
 
 const IpdBill = () => {
   const { slug } = useParams();
-  const { data: session } = useSession();
-  const [formData, setFormData] = useState({});
-  const [loading, setLoading] = useState(false);
-
-  const [DoctorCharge, setDoctorCharge] = useState({ items: [], total: 0 });
-  const [ServiceCharges, setServiceCharges] = useState({ items: [], total: 0 });
-  const [MedicineCharge, setMedicineCharge] = useState({ items: [], total: 0 });
-  const [AccessoryCharge, setAccessoryCharge] = useState({ items: [], total: 0 });
-  const [docType, setDocType] = useState({
-    finalBill: false,
-    moneyReceipt: true,
+  const billId = useSearchParams().get("billId");
+  const fromRecords = billId !== null;
+  const backPath = fromRecords ? "/ipd/billrecord" : "/ipd/record";
+  const [selectedDocType, setDocType] = useState(null);
+  const docType = selectedDocType ?? {
+    finalBill: fromRecords,
+    moneyReceipt: !fromRecords,
+  };
+  const { data, error, isLoading } = useQuery({
+    queryKey: ["billing-print", slug, billId],
+    queryFn: () => fetchData(
+      `/billing/${slug}${fromRecords ? `?billId=${encodeURIComponent(billId)}` : ""}`
+    ),
+    retry: false,
   });
+
+  if (isLoading) return <Loading />;
+  if (!data?.data) {
+    return (
+      <PrintUi path={backPath} showPrint={false}>
+        <p role="alert" className="p-4 text-red-700">
+          {error?.response?.data?.message || "Unable to load the billing record"}
+        </p>
+      </PrintUi>
+    );
+  }
+
+  const formData = data.data;
+  const DoctorCharge = formData.consultant_cart;
+  const ServiceCharges = formData.service_cart;
+  const MedicineCharge = normalizeMedicineCart(formData.medicine_cart);
+  const AccessoryCharge = normalizeMedicineCart(formData.accessory_cart);
 
   const headingText =
     [
@@ -38,30 +57,8 @@ const IpdBill = () => {
       .filter(Boolean)
       .join(" / ") || "Money Receipt";
 
-  const handleGetPatient = async () => {
-    try {
-      setLoading(true);
-      const { data } = await fetchData(`/billing/${slug}`);
-      if (data) {
-        setFormData(data);
-        setDoctorCharge(data?.consultant_cart || { items: [], total: 0 });
-        setServiceCharges(data?.service_cart || { items: [], total: 0 });
-        setMedicineCharge(normalizeMedicineCart(data?.medicine_cart));
-        setAccessoryCharge(normalizeMedicineCart(data?.accessory_cart));
-      }
-    } catch (error) {
-      ErrorHandeling(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    handleGetPatient();
-  }, [slug]);
-
   return (
-    <PrintUi path="/ipd/record">
+    <PrintUi path={backPath}>
       {/* Screen-only selector: chooses the printed heading. Hidden in print. */}
       <div className="print:hidden flex flex-wrap items-center gap-4 px-6 py-3 bg-gray-50 border-b">
         <span className="text-sm font-medium text-gray-600">
@@ -72,7 +69,7 @@ const IpdBill = () => {
             type="checkbox"
             checked={docType.finalBill}
             onChange={(e) =>
-              setDocType((prev) => ({ ...prev, finalBill: e.target.checked }))
+              setDocType({ ...docType, finalBill: e.target.checked })
             }
           />
           Final Bill
@@ -82,7 +79,7 @@ const IpdBill = () => {
             type="checkbox"
             checked={docType.moneyReceipt}
             onChange={(e) =>
-              setDocType((prev) => ({ ...prev, moneyReceipt: e.target.checked }))
+              setDocType({ ...docType, moneyReceipt: e.target.checked })
             }
           />
           Money Receipt
@@ -91,7 +88,6 @@ const IpdBill = () => {
 
       <HospitalHeader />
 
-      {loading && <Loading />}
       <div className="mx-auto bg-white p-2 print:p-3">
         {/* Compact Patient Details */}
         <div>

@@ -5,54 +5,48 @@ import PrintUi from "@/components/ui/PrintUi";
 import HospitalHeader from "@/components/ui/HospitalHeader";
 import { HOSPITAL } from "@/lib/hospitalBrand";
 import { withAuth } from "@/services/withAuth";
-import { useSession } from "next-auth/react";
-import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useParams, useSearchParams } from "next/navigation";
 import { fetchData } from "@/services/apiService";
 import { formatDate } from "@/lib/formateDate";
 import { formatTime } from "@/lib/timeGenerate";
 import { amountToWords } from "@/lib/numberToWord";
 import { normalizeMedicineCart } from "@/lib/money";
-import { ErrorHandeling } from "@/utils/errorHandling";
 
 const IpsEstimate = () => {
   const { slug } = useParams();
-  const { data: session } = useSession();
-  const [formData, setFormData] = useState({});
-  const [loading, setLoading] = useState(false);
+  const billId = useSearchParams().get("billId");
+  const fromRecords = billId !== null;
+  const backPath = fromRecords ? "/ipd/billrecord" : "/ipd/record";
+  const { data, error, isLoading } = useQuery({
+    queryKey: ["billing-print", slug, billId],
+    queryFn: () => fetchData(
+      `/billing/${slug}${fromRecords ? `?billId=${encodeURIComponent(billId)}` : ""}`
+    ),
+    retry: false,
+  });
 
-  const [DoctorCharge, setDoctorCharge] = useState({ items: [], total: 0 });
-  const [ServiceCharges, setServiceCharges] = useState({ items: [], total: 0 });
-  const [MedicineCharge, setMedicineCharge] = useState({ items: [], total: 0 });
-  const [AccessoryCharge, setAccessoryCharge] = useState({ items: [], total: 0 });
+  if (isLoading) return <Loading />;
+  if (!data?.data) {
+    return (
+      <PrintUi path={backPath} showPrint={false}>
+        <p role="alert" className="p-4 text-red-700">
+          {error?.response?.data?.message || "Unable to load the billing record"}
+        </p>
+      </PrintUi>
+    );
+  }
 
-  const handleGetPatient = async () => {
-    try {
-      setLoading(true);
-      const { data } = await fetchData(`/billing/${slug}`);
-      if (data) {
-        setFormData(data);
-        setDoctorCharge(data?.consultant_cart || { items: [], total: 0 });
-        setServiceCharges(data?.service_cart || { items: [], total: 0 });
-        setMedicineCharge(normalizeMedicineCart(data?.medicine_cart));
-        setAccessoryCharge(normalizeMedicineCart(data?.accessory_cart));
-      }
-    } catch (error) {
-      ErrorHandeling(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    handleGetPatient(); // Fetch data when slug changes
-  }, [slug]);
+  const formData = data.data;
+  const DoctorCharge = formData.consultant_cart;
+  const ServiceCharges = formData.service_cart;
+  const MedicineCharge = normalizeMedicineCart(formData.medicine_cart);
+  const AccessoryCharge = normalizeMedicineCart(formData.accessory_cart);
 
   return (
-    <PrintUi path="/ipd/record">
+    <PrintUi path={backPath}>
       <HospitalHeader />
 
-      {loading && <Loading />}
       <div className="mx-auto bg-white p-2 print:p-1">
         {/* Compact Patient Details */}
         <h2 className="text-lg font-bold text-center mb-2">Estimate Receipt</h2>
