@@ -19,8 +19,7 @@ const MiddleSection = lazy(() => import("@/components/Middlesection"));
 
 const BillingRecord = ({ session }) => {
     const queryClient = useQueryClient();
-    const canPrint = hasPermission(session?.user, "ipd_billing", "view") &&
-        hasPermission(session?.user, "ipd_billing", "print");
+    const canViewBilling = hasPermission(session?.user, "ipd_billing", "view");
     const [search, setSearch] = useState("");
     const [billNo, setBillNo] = useState("");
     const [startDate, setStartDate] = useState(getDate());
@@ -125,7 +124,7 @@ const BillingRecord = ({ session }) => {
                                                     ).toFixed(2)}
                                                 </td>
                                                 <td className="px-4 py-3 space-x-2 flex">
-                                                    {canPrint && (
+                                                    {canViewBilling && (
                                                         <Link
                                                             href={{
                                                                 pathname: `/ipd/${bill.isDone ? "billprint" : "estimateprint"}/${bill.reg_id}`,
