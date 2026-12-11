@@ -88,16 +88,16 @@ const IpdBill = () => {
 
       <HospitalHeader />
 
-      <div className="mx-auto bg-white p-2 print:p-3">
+      <div className="mx-auto bg-white p-2 text-[12px] print:p-3">
         {/* Compact Patient Details */}
         <div>
-          <h2 className="text-lg font-bold text-center mb-2">{headingText}</h2>
+          <h2 className="text-xl font-bold text-center mb-2">{headingText}</h2>
           <div className="grid grid-cols-3 gap-2 mb-2 print:grid-cols-3">
             <div>
-              <h3 className="text-xs font-semibold border-b border-black">
+              <h3 className="text-sm font-semibold border-b border-black">
                 Patient Details
               </h3>
-              <div className="text-[10px] space-y-0.5 print:text-[9px]">
+              <div className="space-y-0.5 print:text-[11px]">
                 <p>
                   {formData?.patient?.fullname} ({formData?.patient?.gender}/
                   {formData?.patient?.age})
@@ -108,10 +108,10 @@ const IpdBill = () => {
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold border-b border-black">
+              <h3 className="text-sm font-semibold border-b border-black">
                 Admission
               </h3>
-              <div className="text-[10px] space-y-0.5 print:text-[9px]">
+              <div className="space-y-0.5 print:text-[11px]">
                 <p>
                   Admit Date/Time: {formatDate(formData?.ipd?.admit_date)}{" "}
                   {formatTime(formData?.ipd?.admit_time)}
@@ -122,10 +122,10 @@ const IpdBill = () => {
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold border-b border-black">
+              <h3 className="text-sm font-semibold border-b border-black">
                 Billing Details
               </h3>
-              <div className="text-[10px] space-y-0.5 print:text-[9px]">
+              <div className="space-y-0.5 print:text-[11px]">
                 <p>
                   Discharge Date/Time: {formatDate(formData?.billing_date)}/
                   {formatTime(formData?.billing_time)}
@@ -137,10 +137,10 @@ const IpdBill = () => {
         </div>
 
         <div className="space-y-1">
-          <h3 className="text-xs font-semibold border-b border-black">
+          <h3 className="text-sm font-semibold border-b border-black">
             Doctor Charges
           </h3>
-          <table className="w-full text-[10px] print:text-[8px]">
+          <table className="w-full print:text-[10px]">
             <thead>
               <tr className="bg-gray-100">
                 <th className="p-0.5 text-left border">Doctor</th>
@@ -169,10 +169,10 @@ const IpdBill = () => {
         </div>
         {ServiceCharges?.items?.length > 0 && (
           <div className="mt-1">
-            <h3 className="text-xs font-semibold border-b border-black">
+            <h3 className="text-sm font-semibold border-b border-black">
               Service Charges
             </h3>
-            <table className="w-full text-[10px] print:text-[10px]">
+            <table className="w-full">
               <thead>
                 <tr className="bg-gray-100">
                   <th className="p-0.5 text-left border">Service</th>
@@ -204,10 +204,10 @@ const IpdBill = () => {
 
         {MedicineCharge?.total > 0 && (
           <div className="mt-1">
-            <h3 className="text-xs font-semibold border-b border-black">
+            <h3 className="text-sm font-semibold border-b border-black">
               Medicine Charges
             </h3>
-            <table className="w-full text-[10px] print:text-[10px]">
+            <table className="w-full">
               <tbody>
                 <tr>
                   <td className="p-0.5 border">Medicine Charges</td>
@@ -222,10 +222,10 @@ const IpdBill = () => {
 
         {AccessoryCharge?.total > 0 && (
           <div className="mt-1">
-            <h3 className="text-xs font-semibold border-b border-black">
+            <h3 className="text-sm font-semibold border-b border-black">
               Accessory Charges
             </h3>
-            <table className="w-full text-[10px] print:text-[10px]">
+            <table className="w-full">
               <tbody>
                 <tr>
                   <td className="p-0.5 border">Accessory Charges</td>
@@ -239,7 +239,7 @@ const IpdBill = () => {
         )}
 
         {/* Compact Billing Summary */}
-        <div className="mt-2 flex justify-between gap-2 text-[10px] print:text-[8px]">
+        <div className="mt-2 flex justify-between gap-2 print:text-[10px]">
           <div className="flex-1">
             <p className="font-semibold">Amount in Words:</p>
             <p className="italic">
@@ -279,7 +279,7 @@ const IpdBill = () => {
 
         {/* Compact Footer */}
         <div className="mt-1 pt-1 border-t border-black">
-          <div className="flex justify-between items-center text-[10px] text-gray-600">
+          <div className="flex justify-between items-center text-gray-600">
             <p>Thank you for choosing {HOSPITAL.name}</p>
             <div className="text-center">
               <div className="mt-10 w-32 border-b border-black"></div>
